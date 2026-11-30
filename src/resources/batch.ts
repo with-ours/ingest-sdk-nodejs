@@ -469,6 +469,14 @@ export namespace BatchCreateParams {
       gbraid?: string | null;
 
       /**
+       * The Growth Channel tracking ID, captured from the `gc_ref_id` URL parameter.
+       * Advertisers add `?gc_ref_id={TRACKING_ID}` to their Growth Channel landing URLs.
+       * Sent as `ref_id` on Growth Channel postbacks. Ex: gc_ref_abc123 Leading and
+       * trailing whitespace is removed before validation.
+       */
+      gc_ref_id?: string | null;
+
+      /**
        * The Google Click ID. Ex: gclid123 Leading and trailing whitespace is removed
        * before validation.
        */
@@ -522,6 +530,28 @@ export namespace BatchCreateParams {
        * Any JSON value: string, number, boolean, array, object, or null.
        */
       is_bot?: string | null | number | boolean | Array<unknown> | { [key: string]: unknown };
+
+      /**
+       * The Katalys offer ID. The Web SDK stores the `offer_id` landing-page parameter
+       * under this name only when the link also carries `publisher_id`. Ex: 1001 Leading
+       * and trailing whitespace is removed before validation.
+       */
+      katalys_offer_id?: string | null;
+
+      /**
+       * The Katalys publisher (affiliate) ID, captured from the `publisher_id`
+       * landing-page parameter on Katalys links. Sent to Katalys as `aff_id`. Ex: 2002
+       * Leading and trailing whitespace is removed before validation.
+       */
+      katalys_publisher_id?: string | null;
+
+      /**
+       * The Katalys click (transaction) ID. The Web SDK stores the `transaction_id`
+       * landing-page parameter under this name only when the link also carries
+       * `publisher_id`, so another network's `transaction_id` is not captured. Ex:
+       * ka_tx_abc123 Leading and trailing whitespace is removed before validation.
+       */
+      katalys_transaction_id?: string | null;
 
       /**
        * The LinkedIn Click ID. Ex: li_fat_id123 Leading and trailing whitespace is
@@ -620,6 +650,13 @@ export namespace BatchCreateParams {
        * removed before validation.
        */
       referring_domain?: string | null;
+
+      /**
+       * The Renshu click ID. The Web SDK stores the `uid` landing-page parameter under
+       * this name. Sent as `uid` on Renshu postbacks. Ex: rs_click_abc123 Leading and
+       * trailing whitespace is removed before validation.
+       */
+      renshu_uid?: string | null;
 
       /**
        * The StackAdapt Tracking ID. Ex: sacid123 Leading and trailing whitespace is
@@ -1014,6 +1051,11 @@ export namespace BatchCreateParams {
 
       gbraid?: string | null;
 
+      /**
+       * Leading and trailing whitespace is removed before validation.
+       */
+      gc_ref_id?: string | null;
+
       gclid?: string | null;
 
       /**
@@ -1053,6 +1095,21 @@ export namespace BatchCreateParams {
       job_title?: string | null;
 
       /**
+       * Leading and trailing whitespace is removed before validation.
+       */
+      katalys_offer_id?: string | null;
+
+      /**
+       * Leading and trailing whitespace is removed before validation.
+       */
+      katalys_publisher_id?: string | null;
+
+      /**
+       * Leading and trailing whitespace is removed before validation.
+       */
+      katalys_transaction_id?: string | null;
+
+      /**
        * Non-string input is converted to text before validation; clients should send a
        * string. Leading and trailing whitespace is removed before validation.
        */
@@ -1083,6 +1140,11 @@ export namespace BatchCreateParams {
       referrer?: string | null;
 
       referring_domain?: string | null;
+
+      /**
+       * Leading and trailing whitespace is removed before validation.
+       */
+      renshu_uid?: string | null;
 
       /**
        * Leading and trailing whitespace is removed before validation.
