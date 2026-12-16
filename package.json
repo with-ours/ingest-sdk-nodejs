@@ -22,7 +22,7 @@
     "prepublishOnly": "echo 'to publish, run pnpm build && (cd dist; pnpm publish)' && exit 1",
     "format": "./scripts/format",
     "prepare": "if ./scripts/utils/check-is-in-git-install.sh; then ./scripts/build && ./scripts/utils/git-swap.sh; fi",
-    "tsn": "ts-node -r tsconfig-paths/register",
+    "tsn": "tsx",
     "lint": "./scripts/lint",
     "fix": "./scripts/format"
   },
@@ -37,11 +37,11 @@
     "iconv-lite": "^0.7.3",
     "prettier": "^3.0.0",
     "publint": "^0.3.22",
-    "ts-node": "^10.5.0",
     "tsc-multi": "npm:@stainless-api/tsc-multi@^1.1.12",
-    "tsconfig-paths": "^4.0.0",
     "tslib": "^2.8.1",
+    "tsx": "^4.23.16",
     "typescript": "6.0.3",
+    "typescript-7": "npm:typescript@7.0.2",
     "typescript-eslint": "8.74.0",
     "vitest": "^5.1.2"
   },
