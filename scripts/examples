@@ -45,7 +45,7 @@ const discover = () =>
   filesIn('examples', /^(?!.*\.d\.ts$).*\.ts$/).map((source) => ({
     name: source,
     source,
-    command: [fs.existsSync('pnpm-lock.yaml') ? 'pnpm' : 'yarn', 'tsn', '-T', source],
+    command: [fs.existsSync('pnpm-lock.yaml') ? 'pnpm' : 'yarn', 'tsn', source],
   }));
 
 const refuse = (message) => {
