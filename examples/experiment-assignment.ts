@@ -1,10 +1,10 @@
-#!/usr/bin/env -S pnpm tsn -T
+#!/usr/bin/env -S pnpm tsn
 // Choose an experiment variant on the server, failing open: any assignment error serves the
 // default experience, so an outage or timeout here can't break the page.
 //
 // Experiment calls take an experiment token (`exp_*`); they don't accept the Source token.
 // Run from the repo root (OURS_PRIVACY_BASE_URL optionally overrides the host):
-//   OURS_PRIVACY_EXPERIMENT_TOKEN=exp_<token> pnpm tsn -T examples/experiment-assignment.ts
+//   OURS_PRIVACY_EXPERIMENT_TOKEN=exp_<token> pnpm tsn examples/experiment-assignment.ts
 import OursPrivacy from '@oursprivacy/server-sdk';
 
 const client = new OursPrivacy();
