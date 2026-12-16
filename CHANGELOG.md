@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.34.0 (2026-12-16)
+
+Full Changelog: [v1.33.0...v1.34.0](https://github.com/with-ours/ingest-sdk-nodejs/compare/v1.33.0...v1.34.0)
+
+### Features
+
+* **api:** API update.
 ## 1.33.0 (2026-12-04)
 
 Full Changelog: [v1.32.0...v1.33.0](https://github.com/with-ours/ingest-sdk-nodejs/compare/v1.32.0...v1.33.0)
