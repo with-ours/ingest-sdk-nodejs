@@ -8,7 +8,7 @@
   "type": "commonjs",
   "repository": "github:with-ours/ingest-sdk-nodejs",
   "license": "Apache-2.0",
-  "packageManager": "pnpm@12.27.0",
+  "packageManager": "pnpm@12.28.0",
   "files": [
     "**/*"
   ],
@@ -30,8 +30,8 @@
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.0",
     "@types/node": "^26.6.11",
-    "@typescript-eslint/eslint-plugin": "8.74.0",
-    "@typescript-eslint/parser": "8.74.0",
+    "@typescript-eslint/eslint-plugin": "8.75.0",
+    "@typescript-eslint/parser": "8.75.0",
     "eslint": "^10.16.0",
     "eslint-plugin-unused-imports": "^4.1.4",
     "iconv-lite": "^0.7.3",
@@ -42,7 +42,7 @@
     "tsx": "^4.23.16",
     "typescript": "6.0.3",
     "typescript-7": "npm:typescript@7.0.2",
-    "typescript-eslint": "8.74.0",
+    "typescript-eslint": "8.75.0",
     "vitest": "^5.1.2"
   },
   "exports": {
