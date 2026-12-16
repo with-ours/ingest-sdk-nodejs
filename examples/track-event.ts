@@ -1,8 +1,8 @@
-#!/usr/bin/env -S pnpm tsn -T
+#!/usr/bin/env -S pnpm tsn
 // Send one server-side event for a known visitor.
 //
 // Run from the repo root (OURS_PRIVACY_BASE_URL optionally overrides the host):
-//   OURS_PRIVACY_TOKEN=<source token> pnpm tsn -T examples/track-event.ts
+//   OURS_PRIVACY_TOKEN=<source token> pnpm tsn examples/track-event.ts
 //
 // The values below are placeholders. Don't put health data or credentials in event properties.
 import OursPrivacy from '@oursprivacy/server-sdk';

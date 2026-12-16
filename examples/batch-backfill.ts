@@ -1,9 +1,9 @@
-#!/usr/bin/env -S pnpm tsn -T
+#!/usr/bin/env -S pnpm tsn
 // Backfill historical events through /batch, resending only the rows that failed to queue.
 // The supported backfill window is 1 year; `time` is in milliseconds since the UTC epoch.
 //
 // Run from the repo root (OURS_PRIVACY_BASE_URL optionally overrides the host):
-//   OURS_PRIVACY_TOKEN=<source token> pnpm tsn -T examples/batch-backfill.ts
+//   OURS_PRIVACY_TOKEN=<source token> pnpm tsn examples/batch-backfill.ts
 import OursPrivacy from '@oursprivacy/server-sdk';
 
 type Row = OursPrivacy.BatchCreateParams['events'][number];
