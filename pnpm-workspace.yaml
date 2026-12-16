@@ -1,5 +1,5 @@
 allowBuilds:
-  '@swc/core': true
+  esbuild: false
 minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
   - '@oursprivacy/server-sdk'
