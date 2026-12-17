@@ -212,6 +212,62 @@ describe('instantiate client', () => {
       expect(error.message).toContain('still_visible');
     });
 
+    test('keeps secrets in query strings, headers and text out of debug output', async () => {
+      const pair = 'token=SENTINEL_SECRET_DO_NOT_LOG';
+      const lines: unknown[] = [];
+      const log = (...args: unknown[]) => lines.push(args);
+      const requested: string[] = [];
+      const client = new OursPrivacy({
+        logger: { debug: log, info: log, warn: log, error: log },
+        logLevel: 'debug',
+        maxRetries: 0,
+        fetch: async (url: string | URL | Request) => {
+          requested.push(String(url));
+          const response = new Response(`text_still_visible ${pair}`, {
+            status: 401,
+            headers: { Location: `/header_still_visible?${pair}` },
+          });
+          return Object.defineProperty(response, 'url', { value: String(url) });
+        },
+      });
+
+      await expect(client.get(`/foo?url_still_visible=1&${pair}`)).rejects.toThrow();
+
+      const output = JSON.stringify(lines);
+      expect(output).not.toContain('SENTINEL_SECRET_DO_NOT_LOG');
+      expect(output).toContain('url_still_visible');
+      expect(output).toContain('header_still_visible');
+      expect(output).toContain('text_still_visible');
+      expect(requested[0]).toContain(pair);
+    });
+
+    test('keeps secrets in text and in an object message out of error messages', async () => {
+      const secret = 'SENTINEL_SECRET_DO_NOT_LOG';
+      const pair = 'token=SENTINEL_SECRET_DO_NOT_LOG';
+      for (const body of [
+        { message: { token: secret, code: 'still_visible' } },
+        { message: `still_visible ${pair}` },
+        { error: `still_visible ${pair}` },
+        `still_visible ${pair}`,
+      ]) {
+        const client = new OursPrivacy({
+          maxRetries: 0,
+          fetch: async () => new Response(JSON.stringify(body), { status: 400 }),
+        });
+
+        const error = await client.post('/foo').then(
+          () => {
+            throw new Error('expected a rejection');
+          },
+          (e) => e,
+        );
+        expect(error.message).not.toContain(secret);
+        expect(error.message).toContain('still_visible');
+        // The parsed body stays as the API sent it.
+        expect(error.error).toEqual(body);
+      }
+    });
+
     test('no warning logged for invalid env var level + valid client level', async () => {
       const warnMock = vi.fn();
       const logger = {

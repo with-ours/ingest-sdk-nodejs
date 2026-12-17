@@ -1,7 +1,7 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
 import { castToError } from '../internal/errors';
-import { redactSensitiveFields } from '../internal/utils/log';
+import { redactSensitiveFields, redactText } from '../internal/utils/redact';
 
 export class OursPrivacyError extends Error {}
 
@@ -28,10 +28,10 @@ export class APIError<
     const msg =
       error?.message ?
         typeof error.message === 'string' ?
-          error.message
-        : JSON.stringify(error.message)
+          redactText(error.message)
+        : JSON.stringify(redactSensitiveFields(error.message))
       : error ? JSON.stringify(redactSensitiveFields(error))
-      : message;
+      : message && redactText(message);
 
     if (status && msg) {
       return `${status} ${msg}`;
