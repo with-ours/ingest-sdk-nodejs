@@ -1,6 +1,7 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
 import { hasOwn } from './values';
+import { redactHeaders, redactSensitiveFields, redactURL } from './redact';
 import { type OursPrivacy } from '../../client';
 import { RequestOptions } from '../request-options';
 
@@ -82,49 +83,6 @@ export function loggerFor(client: OursPrivacy): Logger {
   return levelLogger;
 }
 
-const sensitiveFields = new Set<string>([
-  'accesstoken',
-  'apikey',
-  'clientsecret',
-  'password',
-  'refreshtoken',
-  'token',
-]);
-
-const redactValue = (value: unknown): unknown => {
-  if (Array.isArray(value)) {
-    return value.map(redactValue);
-  }
-  if (typeof value !== 'object' || value === null) {
-    return value;
-  }
-  const prototype = Object.getPrototypeOf(value);
-  if (prototype !== Object.prototype && prototype !== null) {
-    return value;
-  }
-  return Object.fromEntries(
-    Object.entries(value).map(([name, field]) => [
-      name,
-      sensitiveFields.has(name.toLowerCase().replace(/[-_]/g, '')) ? '***' : redactValue(field),
-    ]),
-  );
-};
-
-/**
- * Returns a copy of a request or response body with sensitive field values replaced, for debug output only.
- * A string is treated as serialized JSON.
- */
-export const redactSensitiveFields = (value: unknown): unknown => {
-  if (typeof value !== 'string') {
-    return redactValue(value);
-  }
-  try {
-    return JSON.stringify(redactValue(JSON.parse(value)));
-  } catch {
-    return value;
-  }
-};
-
 export const formatRequestDetails = (details: {
   options?: RequestOptions | undefined;
   headers?: Headers | Record<string, string> | undefined;
@@ -146,6 +104,12 @@ export const formatRequestDetails = (details: {
     if ('query' in details.options) {
       details.options.query = redactSensitiveFields(details.options.query) as typeof details.options.query;
     }
+    if (details.options.path) {
+      details.options.path = redactURL(details.options.path);
+    }
+  }
+  if (details.url) {
+    details.url = redactURL(details.url);
   }
   if ('body' in details) {
     details.body = redactSensitiveFields(details.body);
@@ -154,21 +118,8 @@ export const formatRequestDetails = (details: {
     details.message = redactSensitiveFields(details.message);
   }
   if (details.headers) {
-    details.headers = Object.fromEntries(
-      (details.headers instanceof Headers ? [...details.headers] : Object.entries(details.headers)).map(
-        ([name, value]) => [
-          name,
-          (
-            name.toLowerCase() === 'authorization' ||
-            name.toLowerCase() === 'api-key' ||
-            name.toLowerCase() === 'x-api-key' ||
-            name.toLowerCase() === 'cookie' ||
-            name.toLowerCase() === 'set-cookie'
-          ) ?
-            '***'
-          : value,
-        ],
-      ),
+    details.headers = redactHeaders(
+      details.headers instanceof Headers ? details.headers : Object.entries(details.headers),
     );
   }
   if ('retryOfRequestLogID' in details) {
