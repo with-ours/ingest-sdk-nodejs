@@ -38,6 +38,7 @@ import {
   loggerFor,
   parseLogLevel,
 } from './internal/utils/log';
+import { redactURL } from './internal/utils/redact';
 import { isEmptyObj } from './internal/utils/values';
 
 export interface ClientOptions {
@@ -397,7 +398,7 @@ export class OursPrivacy {
       throw new Errors.APIConnectionError({ cause: response });
     }
 
-    const responseInfo = `[${requestLogID}${retryLogStr}] ${req.method} ${url} ${response.ok ? 'succeeded' : 'failed'} with status ${response.status} in ${headersTime - startTime}ms`;
+    const responseInfo = `[${requestLogID}${retryLogStr}] ${req.method} ${redactURL(url)} ${response.ok ? 'succeeded' : 'failed'} with status ${response.status} in ${headersTime - startTime}ms`;
 
     if (!response.ok) {
       const shouldRetry = await this.shouldRetry(response);
