@@ -50,16 +50,45 @@ const maxValueDepth = 100;
  */
 const maxValueScans = 8;
 
-// Sticky, so each one is only tried where `lastIndex` points.
-const jsonColon = /[ \t\r\n]*:[ \t\r\n]*/y;
-const pairSeparator = /[[\]]*(?:\\*["'])?[ \t]*[:=]+>?[ \t]*/y;
-const openingQuote = /\\*["']/y;
-const authScheme = /(?:basic|bearer)[ \t]+/iy;
+/** Returns where the run of `chars` that starts at `start` ends. */
+const skip = (text: string, start: number, chars: string): number => {
+  let index = start;
+  while (index < text.length && chars.includes(text[index]!)) index++;
+  return index;
+};
 
-/** Returns where `pattern` stops matching when tried at `start`, or -1 when it doesn't match there. */
-const matchEnd = (pattern: RegExp, text: string, start: number): number => {
-  pattern.lastIndex = start;
-  return pattern.test(text) ? pattern.lastIndex : -1;
+// Each of these returns where what it reads at `start` ends, or -1 when it isn't there.
+
+/** Reads the colon after a JSON field's name, and the spaces around it. */
+const jsonColonEnd = (text: string, start: number): number => {
+  const colon = skip(text, start, ' \t\r\n');
+  return text[colon] === ':' ? skip(text, colon + 1, ' \t\r\n') : -1;
+};
+
+/** Reads a quote, with the backslashes it has when the text is itself an escaped string. */
+const openingQuoteEnd = (text: string, start: number): number => {
+  const quote = skip(text, start, '\\');
+  return text[quote] === '"' || text[quote] === "'" ? quote + 1 : -1;
+};
+
+/** Reads what separates a name from its value: `=`, `: ` or `=>`, after any brackets and closing quote. */
+const pairSeparatorEnd = (text: string, start: number): number => {
+  const brackets = skip(text, start, '[]');
+  const separator = skip(text, Math.max(brackets, openingQuoteEnd(text, brackets)), ' \t');
+  const end = skip(text, separator, ':=');
+  if (end === separator) return -1;
+  return skip(text, text[end] === '>' ? end + 1 : end, ' \t');
+};
+
+/** Reads the scheme before the credentials in an `Authorization` value. */
+const authSchemeEnd = (text: string, start: number): number => {
+  for (const scheme of ['basic', 'bearer']) {
+    const schemeEnd = start + scheme.length;
+    if (text.slice(start, schemeEnd).toLowerCase() !== scheme) continue;
+    const end = skip(text, schemeEnd, ' \t');
+    if (end > schemeEnd) return end;
+  }
+  return -1;
 };
 
 /** Returns how many backslashes end at `end`, without looking before `start`. */
@@ -131,7 +160,7 @@ const redactFields = (text: string): string => {
   while (open >= 0) {
     const close = closingQuote(text, open + 1);
     if (close < 0) break;
-    const value = matchEnd(jsonColon, text, close + 1);
+    const value = jsonColonEnd(text, close + 1);
     if (value < 0) {
       open = close;
       continue;
@@ -187,7 +216,7 @@ const redactPairs = (text: string): string => {
     start: number,
     header: boolean,
   ): [number, number] => {
-    const quoteEnd = matchEnd(openingQuote, text, start);
+    const quoteEnd = openingQuoteEnd(text, start);
     if (quoteEnd >= 0 || text[start] === '{' || text[start] === '[') {
       const from = quoteEnd >= 0 ? quoteEnd : start;
       if (scanned > maxValueScans * text.length) return [from, text.length];
@@ -202,7 +231,7 @@ const redactPairs = (text: string): string => {
       if (start >= lineEnd) lineEnd = bareValueEnd(lineStop, start);
       return [start, lineEnd];
     }
-    const from = Math.max(start, matchEnd(authScheme, text, start));
+    const from = Math.max(start, authSchemeEnd(text, start));
     if (from >= wordEnd) wordEnd = bareValueEnd(wordStop, from);
     return [start, wordEnd];
   };
@@ -212,7 +241,7 @@ const redactPairs = (text: string): string => {
   for (let match = names.exec(text); match && kept < text.length; match = names.exec(text)) {
     const [name] = match;
     const nameEnd = match.index + name.length;
-    const valueStart = matchEnd(pairSeparator, text, nameEnd);
+    const valueStart = pairSeparatorEnd(text, nameEnd);
     if (valueStart < 0) continue;
     names.lastIndex = valueStart;
     if (!isSensitive(name) && !(text[match.index - 1] === '\\' && isSensitiveEscaped(name))) continue;
