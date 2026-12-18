@@ -28,6 +28,8 @@ describe('redactText', () => {
     [`sent Cookie: a=b; c=${secret}`, 'sent Cookie: ***'],
     [`X-Api-Key: ${secret}`, 'X-Api-Key: ***'],
     [`bad ${field}: Bearer ${secret} kept`, `bad ${field}: *** kept`],
+    [`bad ${field} \t=>\t BASIC \t${secret} kept`, `bad ${field} \t=>\t *** kept`],
+    [`bad user[${field}] == ${secret} kept`, `bad user[${field}] == *** kept`],
     [`${field}=password=${secret}`, `${field}=***`],
     [`bad ${field}: password = ${secret}`, `bad ${field}: *** = ***`],
     [`bad ${field}: {a ${secret}} kept`, `bad ${field}: *** kept`],
@@ -80,6 +82,9 @@ describe('redactText', () => {
     '\\"',
     '"" ',
     '\\u005c',
+    `${field}\t`,
+    `${field}[]`,
+    `${field}:: bearer\t`,
     `"${field}`,
   ]) {
     test(`reads repeated ${JSON.stringify(repeated)} in linear time`, () => {
